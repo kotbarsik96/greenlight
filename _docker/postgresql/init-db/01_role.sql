@@ -1,0 +1,5 @@
+CREATE ROLE greenlight WITH LOGIN PASSWORD 'pass';
+
+ALTER DATABASE greenlight OWNER TO greenlight;
+
+CREATE EXTENSION IF NOT EXISTS citext;
