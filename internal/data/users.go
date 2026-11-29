@@ -16,6 +16,8 @@ var (
 	ErrDuplicateEmail = errors.New("email занят")
 )
 
+var AnonymousUser = &User{}
+
 type User struct {
 	ID        int64     `json:"id"`
 	CreatedAt time.Time `json:"created_at"`
@@ -24,6 +26,10 @@ type User struct {
 	Password  password  `json:"-"`
 	Activated bool      `json:"activated"`
 	Version   int       `json:"-"`
+}
+
+func (u *User) IsAnonymous() bool {
+	return u == AnonymousUser
 }
 
 type password struct {
@@ -181,7 +187,7 @@ func (m UserModel) GetForToken(scope, token string) (*User, error) {
 	AND tokens.scope = $2
 	AND tokens.expiry > $3`
 
-	args := []any{tokenHash[:], ScopeActivation, time.Now()}
+	args := []any{tokenHash[:], scope, time.Now()}
 
 	var user User
 

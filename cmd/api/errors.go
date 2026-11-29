@@ -59,3 +59,10 @@ func (app *application) rateLimitExceededResponse(w http.ResponseWriter, r *http
 	message := "превышен лимит запросов"
 	app.errorResponse(w, r, http.StatusTooManyRequests, message)
 }
+
+func (app *application) invalidCredentialsResponse(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("WWW-Authenticate", "Bearer")
+
+	message := "неверные данные для входа"
+	app.errorResponse(w, r, http.StatusUnauthorized, message)
+}
