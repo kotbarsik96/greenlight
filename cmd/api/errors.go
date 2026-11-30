@@ -66,3 +66,18 @@ func (app *application) invalidCredentialsResponse(w http.ResponseWriter, r *htt
 	message := "неверные данные для входа"
 	app.errorResponse(w, r, http.StatusUnauthorized, message)
 }
+
+func (app *application) authenticationRequiredResponse(w http.ResponseWriter, r *http.Request) {
+	message := "для доступа к ресурсу необходимо авторизоваться"
+	app.errorResponse(w, r, http.StatusUnauthorized, message)
+}
+
+func (app *application) inactiveAccountResponse(w http.ResponseWriter, r *http.Request) {
+	message := "для доступа к ресурсу требуется активация аккаунта"
+	app.errorResponse(w, r, http.StatusForbidden, message)
+}
+
+func (app *application) notPermittedResponse(w http.ResponseWriter, r *http.Request) {
+	message := "недостаточно прав для доступа к данному ресурсу"
+	app.errorResponse(w, r, http.StatusForbidden, message)
+}
