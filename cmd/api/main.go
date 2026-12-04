@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -42,6 +43,10 @@ type config struct {
 		username string
 		password string
 		sender   string
+	}
+
+	cors struct {
+		trustedOrigins []string
 	}
 }
 
@@ -97,6 +102,8 @@ func main() {
 
 	var cfg config
 
+	cfg.cors.trustedOrigins = strings.Fields(os.Getenv("GREENLIGHT_TRUSTED_ORIGINS"))
+
 	flag.IntVar(&cfg.port, "port", env.GetInt("GREENLIGHT_APP_PORT"), "Порт API сервера")
 	flag.StringVar(&cfg.env, "env", os.Getenv("GREENLIGHT_APP_ENV"), "Окружение: dev | prod")
 
@@ -115,6 +122,12 @@ func main() {
 	flag.StringVar(&cfg.smtp.username, "smtp-username", os.Getenv("GREENLIGHT_SMTP_USERNAME"), "имя пользователя SMTP")
 	flag.StringVar(&cfg.smtp.password, "smtp-password", os.Getenv("GREENLIGHT_SMTP_PASSWORD"), "пароль пользователя SMTP")
 	flag.StringVar(&cfg.smtp.sender, "smtp-sender", os.Getenv("GREENLIGHT_SMTP_SENDER"), "отправитель SMTP")
+
+	// функция не вызывается, когда флаг не передан: используется значение по умолчанию
+	flag.Func("cors-trusted-origins", "Список доверенных CORS-origin'ов через пробел", func(val string) error {
+		cfg.cors.trustedOrigins = strings.Fields(val)
+		return nil
+	})
 
 	flag.Parse()
 
